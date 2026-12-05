@@ -461,7 +461,63 @@ footer {
   height: min(62svh, 46rem);
   width: auto;
 }
+/* Darkroom: a dim, flat negative until the photo is on screen, then it develops. */
+.js .film-print img {
+  filter: invert(1) contrast(0.45) brightness(0.75);
+  transition: filter 1.2s var(--ease-settle);
+}
+.js .film-print.developed img {
+  filter: invert(0) contrast(1) brightness(1);
+}
+.film-print button {
+  cursor: zoom-in;
+}
+.film-print:not(.developed) button {
+  cursor: default;
+}
+
+.lightbox {
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: clamp(1rem, 4vw, 3rem);
+  border: 0;
+  background: transparent;
+  color: var(--color-bone);
+  cursor: zoom-out;
+}
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+  animation: fade 400ms var(--ease-settle) both;
+}
+.lightbox::backdrop {
+  background: rgb(9 9 9 / 0.96);
+}
+.lightbox figure {
+  display: grid;
+  justify-items: center;
+}
+.lightbox img {
+  max-width: 100%;
+  max-height: calc(100svh - 8rem);
+  width: auto;
+  height: auto;
+}
+html:has(.lightbox[open]) {
+  overflow: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .js .film-print img {
+    filter: none;
+    transition: none;
+  }
+  .lightbox[open] {
+    animation: none;
+  }
   .film-frame {
     position: static;
     height: auto;

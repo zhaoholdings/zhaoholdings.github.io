@@ -4,3 +4,4 @@ dist-server/
 assets-src/
 .DS_Store
 *.local
+*.tsbuildinfo
