@@ -77,6 +77,7 @@ export const photos = {
 };
 
 export const contact = {
+  line: "say hello.",
   /** Stored in parts so the address never appears whole in the HTML. */
   email: { user: "darren", domain: "darrenzhao.me" },
   links: [

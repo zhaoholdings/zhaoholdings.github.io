@@ -10,7 +10,8 @@ export function Contact() {
         <MaskHeading id="contact-h">contact</MaskHeading>
         <div className="cols mt-10 md:mt-16">
           <Reveal className="col-span-4 md:col-span-6 md:col-start-4" delay={0.15}>
-            <ul>
+            <p className="serif text-h2 font-[350]">{contact.line}</p>
+            <ul className="mt-12 md:mt-16">
               <Row label="email">
                 <Email />
               </Row>
