@@ -4,7 +4,7 @@ import { Reveal } from "./Reveal";
 export function Currently() {
   if (currently.length === 0) return null;
   return (
-    <section id="currently" aria-labelledby="currently-h" className="wrap cols pt-[var(--section-gap)]">
+    <section id="currently" aria-labelledby="currently-h" className="wrap cols items-baseline pt-[var(--section-gap)]">
       <Reveal className="col-span-4 md:col-span-3">
         <h2 id="currently-h" className="label">
           currently

@@ -1,4 +1,4 @@
-import { contact, site } from "../content";
+import { contact } from "../content";
 import { Email } from "./Email";
 import { Reveal } from "./Reveal";
 import { Text } from "./Text";
@@ -6,7 +6,7 @@ import { Text } from "./Text";
 export function Contact() {
   return (
     <>
-      <section id="contact" aria-labelledby="contact-h" className="wrap cols pt-[var(--section-gap)]">
+      <section id="contact" aria-labelledby="contact-h" className="wrap cols items-baseline pt-[var(--section-gap)]">
         <Reveal className="col-span-4 md:col-span-3">
           <h2 id="contact-h" className="label">
             contact
@@ -33,13 +33,7 @@ export function Contact() {
       </section>
 
       <footer className="wrap mt-[var(--section-gap)] pb-[calc(2rem+env(safe-area-inset-bottom))]">
-        <div className="flex items-baseline justify-between gap-6 border-t border-graphite pt-6 text-small text-muted">
-          <p>{contact.closing}</p>
-          <p className="sr-only">{site.title}</p>
-          <a href="#top" className="link shrink-0 py-3 -my-3">
-            back to top <span aria-hidden>↑</span>
-          </a>
-        </div>
+        <p className="border-t border-graphite pt-6 text-small text-muted">{contact.closing}</p>
       </footer>
     </>
   );
