@@ -1,0 +1,273 @@
+@import "tailwindcss";
+
+/* ───────────────────────── tokens ───────────────────────── */
+
+@theme {
+  --color-*: initial;
+  --color-ink: #090909;
+  --color-charcoal: #111111;
+  --color-graphite: #1b1b1b;
+  --color-muted: #85837e; /* 5.4:1 on ink, 5.0:1 on charcoal — AA at every size */
+  --color-bone: #eae8e2;
+
+  --font-*: initial;
+  --font-serif: "Newsreader", "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --font-sans: "Instrument Sans", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+
+  --text-*: initial;
+  --text-micro: 0.6875rem;
+  --text-micro--letter-spacing: 0.16em;
+  --text-micro--line-height: 1.4;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --text-body--line-height: 1.6;
+  --text-lead: clamp(1.25rem, 1.05rem + 0.9vw, 1.75rem);
+  --text-lead--line-height: 1.35;
+  --text-h2: clamp(2rem, 1.4rem + 2.6vw, 3.5rem);
+  --text-h2--line-height: 1.08;
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --dur-micro: 160ms;
+  --dur-ui: 320ms;
+  --dur-reveal: 700ms;
+
+  /* Side margins respect the iPhone safe areas in landscape. */
+  --margin: max(1.25rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  --header-h: calc(4rem + env(safe-area-inset-top));
+  --section-gap: clamp(8rem, 22vh, 14rem);
+
+  /* The name fills the measure on phones and stops growing on large screens.
+     4.85em ≈ the advance of "darren zhao" in Newsreader 300 at −0.035em. */
+  --display: min(calc((100vw - 2 * var(--margin)) / 4.85), 12.5rem);
+
+  color-scheme: dark;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --margin: max(clamp(2rem, 3.5vw, 4rem), env(safe-area-inset-left), env(safe-area-inset-right));
+    --header-h: calc(5rem + env(safe-area-inset-top));
+  }
+}
+
+/* ───────────────────────── fonts ───────────────────────── */
+
+@font-face {
+  font-family: "Newsreader";
+  src: url("/fonts/newsreader.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ───────────────────────── base ───────────────────────── */
+
+@layer base {
+  html {
+    background: var(--color-ink);
+    color: var(--color-bone);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: var(--header-h);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    font-size: var(--text-body);
+    line-height: 1.6;
+    font-kerning: normal;
+  }
+
+  ::selection {
+    background: var(--color-bone);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-bone);
+    outline-offset: 4px;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ───────────────────────── shared pieces ───────────────────────── */
+
+@layer components {
+  .wrap {
+    padding-inline: var(--margin);
+  }
+
+  /* 4 columns on phones, 12 from tablet up. */
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1rem;
+  }
+  @media (min-width: 768px) {
+    .cols {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: clamp(1rem, 2vw, 2rem);
+    }
+  }
+
+  .label {
+    font-family: var(--font-sans);
+    font-size: var(--text-micro);
+    font-weight: 500;
+    letter-spacing: var(--text-micro--letter-spacing);
+    line-height: var(--text-micro--line-height);
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .serif {
+    font-family: var(--font-serif);
+    font-variation-settings: normal;
+    font-optical-sizing: auto;
+  }
+
+  /* An underline that draws in from the left. Transform only. */
+  .link {
+    position: relative;
+    display: inline-block;
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.15em;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-ui) var(--ease-settle);
+  }
+  .link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  @media (hover: hover) {
+    .link:hover::after {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+
+  /* The first paint develops out of the dark. Pure CSS: it runs before any JS. */
+  .develop {
+    animation: develop 900ms var(--ease-settle) both;
+  }
+  .develop-late {
+    animation: develop 900ms var(--ease-settle) 120ms both;
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .develop,
+    .develop-late {
+      animation-name: develop-still;
+    }
+    @keyframes develop-still {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+}
+
+/* ───────────────────────── opening stage ───────────────────────── */
+
+/* With motion: the stage is taller than the screen and its inner frame sticks,
+   so the name can dock while the page scrolls natively. Without motion: a
+   plain block, nothing pins. */
+.stage {
+  position: relative;
+  height: 150svh;
+}
+.stage-frame {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+@media (min-width: 768px) {
+  .stage {
+    height: 180svh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage {
+    height: auto;
+  }
+  .stage-frame {
+    position: relative;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+}
+
+/* The display name. Line-height 1 so the box scales exactly like the glyphs. */
+.display {
+  font-family: var(--font-serif);
+  font-size: var(--display);
+  font-weight: 300;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.wordmark {
+  font-family: var(--font-serif);
+  font-size: 1.1875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* Before hydration the intro waits in the dark (only when JS will run it). */
+@media (prefers-reduced-motion: no-preference) {
+  .js .intro-pending {
+    opacity: 0;
+  }
+}
