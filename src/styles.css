@@ -273,6 +273,7 @@
     height: auto;
     min-height: 100svh;
     overflow: visible;
+    overflow-x: clip; /* the still image may be wider than a phone */
   }
 }
 
@@ -358,9 +359,10 @@ footer {
 /* Where the object sits in the opening, as a square box around it.
    Must agree with the first keyframes in src/three/timeline.ts. The poster is
    rendered from the desktop keyframe, so its object fills 58% of the image
-   height: the box is (object height ÷ 0.58) tall. */
+   height: the box is (object height ÷ 0.58) tall. The 0.93 corrects for
+   perspective: the live object sits off-centre, the still is rendered centred. */
 .object-anchor {
-  --obj: 100svh;
+  --obj: calc(100svh * 0.93);
   --ox: 81%;
   --oy: 49svh;
   position: absolute;
@@ -377,7 +379,7 @@ footer {
 }
 @media (max-aspect-ratio: 4/5) {
   .object-anchor {
-    --obj: calc(100svh * 0.36 / 0.58);
+    --obj: calc(100svh * 0.36 / 0.58 * 0.93);
     --ox: 50%;
     --oy: 31svh;
   }

@@ -99,8 +99,45 @@ This is a personal site of a minor. Keep it that way:
 | `src/motion.ts` | Easing and duration tokens for every animation |
 | `src/components/Opening.tsx` | The opening: the name docks into the header as you scroll |
 | `src/components/Project.tsx` | A work row that opens in place |
+| `src/three/` | The 3D object: `timeline.ts` (the choreography), `Scene.tsx` (rendering), `environment.ts` (the lighting) |
+| `src/components/Backdrop.tsx` | Decides whether the 3D scene runs, and turns scroll into its timeline |
+| `src/components/FilmStrip.tsx` | The photo strip (hidden until `photos` in `content.ts` has items) |
 | `scripts/prerender.mjs` | Renders the pages to static HTML at build time |
-| `scripts/fonts.py`, `icons.py`, `icons.mjs`, `og.mjs` | One-off asset generators (fonts subset, favicon, share image) |
+| `scripts/fonts.py`, `icons.py`, `icons.mjs`, `og.mjs`, `poster.mjs` | One-off asset generators (fonts subset, favicon, share image, the 3D still) |
 | `.github/workflows/deploy.yml` | Build and deploy on every push to `main` |
 
 **Fonts:** Newsreader and Instrument Sans, both under the SIL Open Font License (licences in `public/fonts/`).
+
+## How the 3D scene works
+
+Think of it as a tiny film set that the page's scroll position directs.
+
+- **Scene.** One object: 18 thin rounded slabs of metal stacked into a column. They're drawn as one batch (an "instanced mesh"), so the phone draws the whole thing in a single step.
+- **Camera.** A virtual camera that circles the object. Scrolling moves it around; how far away it stands decides how big the object looks.
+- **Lighting.** Chrome has no colour of its own. It only reflects its surroundings. So the code builds a small dark "studio" out of glowing panels and one faint warm strip (the safelight), then bakes it into a reflection map on the device. No image is downloaded. Turning that studio is what makes the bright bands roll across the metal.
+- **Material.** Fully metallic and nearly smooth (`metalness 1`, `roughness 0.12`). That's what makes it read as liquid chrome.
+- **Scroll.** `src/three/timeline.ts` lists five poses: opening, intro, work, currently and contact. Each pose has a position, size, twist, how far the slabs fly apart, the camera angle and the brightness. Scroll position picks a point between two poses and blends them. Because it's driven by position rather than by playing an animation, scrolling back up plays it in reverse. Phones get their own set of poses so the object stays clear of the text. On desktop the cursor tilts it slightly.
+
+**Staying light.**
+- The scene's code (about 245 KB compressed) loads only after the page has finished loading.
+- It draws a new frame only when something changes, and stops when nothing moves.
+- It caps sharpness on high-density screens.
+- If the device can't keep up (under ~24 fps), it switches to the still image for good.
+- The still image (`public/poster.avif` / `.webp`) is also shown in three cases:
+  - with reduced motion turned on
+  - without WebGL
+  - with software-only graphics
+
+**Regenerating the still** after changing the object or the first pose:
+
+```bash
+npm run build && npm run preview
+```
+
+then, in a second terminal:
+
+```bash
+NODE_PATH="$(npm root -g)" npm run poster
+```
+
+Add `?3d` to the URL to force the live scene on, for testing.
