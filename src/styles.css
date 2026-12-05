@@ -265,9 +265,35 @@
   white-space: nowrap;
 }
 
-/* Before hydration the intro waits in the dark (only when JS will run it). */
-@media (prefers-reduced-motion: no-preference) {
-  .js .intro-pending {
-    opacity: 0;
+/* Line and name sit at the foot of the first screen. */
+.hero {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: var(--header-h);
+  padding-bottom: calc(clamp(4.5rem, 11svh, 7rem) + env(safe-area-inset-bottom));
+}
+
+/* With motion, the intro develops in the place the name leaves. */
+.intro {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(clamp(4.5rem, 11svh, 7rem) + env(safe-area-inset-bottom));
+}
+
+.cue {
+  position: absolute;
+  right: var(--margin);
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro {
+    position: static;
+    padding-bottom: 2rem;
+  }
+  .cue {
+    display: none;
   }
 }
