@@ -14,7 +14,7 @@ export type Project = {
   body: string[];
   /** Short label/value facts shown beside the body. */
   facts?: { label: string; value: string }[];
-  /** Optional image. Put processed files in public/images (see README). */
+  /** Optional image: the .webp path from `npm run images` (an .avif beside it is used automatically). */
   image?: { src: string; alt: string; width: number; height: number };
   /** Optional links. External links open in a new tab. */
   links?: { label: string; href: string }[];

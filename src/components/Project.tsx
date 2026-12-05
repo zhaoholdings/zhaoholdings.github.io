@@ -72,15 +72,18 @@ export function Project({ project }: { project: P }) {
           </div>
 
           {project.image && (
-            <img
-              src={project.image.src}
-              alt={project.image.alt}
-              width={project.image.width}
-              height={project.image.height}
-              loading="lazy"
-              decoding="async"
-              className="mt-10 h-auto w-full"
-            />
+            <picture>
+              <source srcSet={project.image.src.replace(/\.webp$/, ".avif")} type="image/avif" />
+              <img
+                src={project.image.src}
+                alt={project.image.alt}
+                width={project.image.width}
+                height={project.image.height}
+                loading="lazy"
+                decoding="async"
+                className="mt-10 h-auto w-full"
+              />
+            </picture>
           )}
 
           {project.links && project.links.length > 0 && (

@@ -15,11 +15,8 @@ export function Email() {
 
   if (!address) {
     const [name, tld] = contact.email.domain.split(/\.(?=[^.]+$)/);
-    return (
-      <noscript>
-        {contact.email.user} [at] {name} [dot] {tld}
-      </noscript>
-    );
+    // React only server-renders <noscript> content given as raw HTML.
+    return <noscript dangerouslySetInnerHTML={{ __html: `${contact.email.user} [at] ${name} [dot] ${tld}` }} />;
   }
 
   return (

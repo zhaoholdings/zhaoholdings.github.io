@@ -17,7 +17,7 @@ export function Header({ wordmarkRef, docked, base = "" }: Props) {
     <header className="wrap fixed inset-x-0 top-0 z-10 pt-[env(safe-area-inset-top)]">
       {/* The header's ground is transparent while the opening name travels into it,
           and turns solid at the handoff, when content starts passing beneath. */}
-      <m.div aria-hidden className="absolute inset-0 -z-10 bg-ink" style={docked ? { opacity: docked } : undefined} />
+      <m.div aria-hidden className="header-ground absolute inset-0 -z-10 bg-ink" style={docked ? { opacity: docked } : undefined} />
       <div className="flex h-[calc(var(--header-h)-env(safe-area-inset-top))] items-center justify-between gap-6">
         <m.a
           ref={wordmarkRef}

@@ -289,6 +289,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Nothing travels into the header, so it is solid from the start. */
+  .header-ground {
+    opacity: 1 !important;
+  }
   .intro {
     position: static;
     padding-bottom: 2rem;

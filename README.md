@@ -1,0 +1,106 @@
+# darrenzhao.me
+
+The source of [darrenzhao.me](https://darrenzhao.me). React, TypeScript and Motion, built by Vite into static files and deployed to GitHub Pages.
+
+## Run it locally
+
+Needs Node 22.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173, live reload
+npm run build      # the production build in dist/
+npm run preview    # serve that build at http://localhost:4173
+```
+
+## Edit the words
+
+All copy, links and projects live in **`src/content.ts`**. Components never hold text of their own, so you shouldn't need to open any other file to change what the site says.
+
+- **Opening line, intro:** `opening.line`, `intro` (one string per sentence).
+- **Currently:** add rows to `currently`, in the order you want them:
+  ```ts
+  { label: "reading", value: "…" },
+  ```
+- **Contact:** `contact.links` for Instagram/GitHub, `contact.email` for the address (kept in two parts on purpose, see Privacy below).
+
+Commit and push to `main`, and the site redeploys in about a minute.
+
+## Add a project
+
+Add an object to `projects` in `src/content.ts`. Rows appear in the order listed.
+
+```ts
+{
+  slug: "new-thing",                 // lowercase, no spaces
+  title: "new thing",
+  year: "2027",
+  summary: "one line for the index.",
+  body: ["A paragraph shown when the row is opened.", "Another, if needed."],
+  facts: [{ label: "built with", value: "…" }],               // optional
+  links: [{ label: "repo", href: "https://github.com/…" }],    // optional
+  image: { src: "/images/new-thing.webp", alt: "…", width: 2000, height: 1250 }, // optional
+},
+```
+
+## Add or swap images
+
+Images are never committed as originals, because originals carry EXIF data (camera, time, often GPS).
+
+1. Put the originals in `assets-src/`. This folder is gitignored.
+2. Run `npm run images`. It writes AVIF and WebP copies to `public/images/` with all metadata removed, and prints the `image: { … }` line, with the correct width and height, to paste into `content.ts`.
+3. Write real alt text: what the image shows, in a sentence.
+
+Every build (locally and on GitHub) runs `scripts/check-exif.mjs`, which fails if any image in `public/` carries EXIF, GPS, XMP or IPTC data.
+
+## Connect the custom domain
+
+The repo is named `zhaoholdings.github.io`, so the site serves from the root path both at `zhaoholdings.github.io` and at the custom domain. No code change is needed to switch.
+
+**1. Namecheap DNS** (Domain List → Manage → Advanced DNS). Remove any parking records, then add:
+
+| Type | Host | Value |
+|---|---|---|
+| A | `@` | `185.199.108.153` |
+| A | `@` | `185.199.109.153` |
+| A | `@` | `185.199.110.153` |
+| A | `@` | `185.199.111.153` |
+| CNAME | `www` | `zhaoholdings.github.io.` |
+
+Optionally, add AAAA records for IPv6 on `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`.
+
+**Email forwarding** uses MX records on the same domain, so set up Namecheap's email forwarding as well. It doesn't conflict with the records above.
+
+**2. GitHub** (repo → Settings → Pages):
+- **Build and deployment → Source:** GitHub Actions.
+- **Custom domain:** `darrenzhao.me` → Save. GitHub checks the DNS. That can take from a few minutes to a few hours after the Namecheap change.
+- Once the check passes and the certificate is issued, tick **Enforce HTTPS**.
+
+**3. Recommended:** verify the domain for your account (GitHub → Settings → Pages → Add a domain). This stops anyone else from claiming it on GitHub Pages.
+
+`public/CNAME` records the domain too, but with Actions deployment, the Settings field is what GitHub actually uses.
+
+**If the domain changes** (e.g. to `darrendzhao.me`): update `site.url` in `src/content.ts`, `public/CNAME`, the two URLs in `public/robots.txt` and `public/sitemap.xml`, and the custom domain in Settings → Pages.
+
+## Privacy
+
+This is a personal site of a minor. Keep it that way:
+- No age, birthday, address, school schedule, practice times, or anything that says where you'll be and when. Location stays at "Northern Virginia".
+- The email address is assembled in the browser, so it never appears whole in the HTML.
+- No analytics, cookies, trackers, embeds or third-party requests. Fonts are self-hosted.
+- Images go through `npm run images` (see above), never committed straight from a camera or phone.
+
+## How it's put together
+
+| Path | What |
+|---|---|
+| `src/content.ts` | All copy, links, projects |
+| `src/styles.css` | Design tokens (colour, type scale, spacing, easing) and shared styles |
+| `src/motion.ts` | Easing and duration tokens for every animation |
+| `src/components/Opening.tsx` | The opening: the name docks into the header as you scroll |
+| `src/components/Project.tsx` | A work row that opens in place |
+| `scripts/prerender.mjs` | Renders the pages to static HTML at build time |
+| `scripts/fonts.py`, `icons.py`, `icons.mjs`, `og.mjs` | One-off asset generators (fonts subset, favicon, share image) |
+| `.github/workflows/deploy.yml` | Build and deploy on every push to `main` |
+
+**Fonts:** Newsreader and Instrument Sans, both under the SIL Open Font License (licences in `public/fonts/`).

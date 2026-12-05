@@ -1,8 +1,9 @@
-import { useCallback, useLayoutEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import * as m from "motion/react-m";
 import { cubicBezier, useMotionValue, useMotionValueEvent, useScroll, type MotionValue } from "motion/react";
 import { intro, opening, site } from "../content";
 import { move, rise, settle } from "../motion";
+import { featuresLoaded } from "../lazy";
 
 type Props = {
   wordmarkRef: RefObject<HTMLAnchorElement | null>;
@@ -79,6 +80,16 @@ export function Opening({ wordmarkRef, docked }: Props) {
 
   useMotionValueEvent(scrollY, "change", update);
 
+  // Re-measure once Motion's features have loaded (see lazy.ts).
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let live = true;
+    featuresLoaded.then(() => live && setReady(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
   useLayoutEffect(() => {
     const stage = stageRef.current;
     const frame = frameRef.current;
@@ -143,7 +154,7 @@ export function Opening({ wordmarkRef, docked }: Props) {
       window.removeEventListener("resize", measure);
       reduce.removeEventListener("change", measure);
     };
-  }, [wordmarkRef, update, x, y, scale, nameOpacity, lineOpacity, cueOpacity, introOpacity, introY]);
+  }, [ready, wordmarkRef, update, x, y, scale, nameOpacity, lineOpacity, cueOpacity, introOpacity, introY]);
 
   return (
     <div ref={stageRef} id="top" className="stage">
