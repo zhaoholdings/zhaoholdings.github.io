@@ -41,6 +41,16 @@ export function Opening({ wordmarkRef, docked }: Props) {
   const cueOpacity = useMotionValue(1);
   const introOpacity = useMotionValue(0);
   const introY = useMotionValue(rise);
+  // Each intro word brightens on its own. Written straight to the DOM: one
+  // opacity per word, every scroll frame, without re-rendering React.
+  const words = useRef<(HTMLSpanElement | null)[]>([]);
+  const setWords = useCallback((fn: (i: number, n: number) => number) => {
+    const list = words.current;
+    for (let i = 0; i < list.length; i++) {
+      const el = list[i];
+      if (el) el.style.opacity = String(fn(i, list.length));
+    }
+  }, []);
 
   const update = useCallback(
     (sy: number) => {
@@ -49,33 +59,40 @@ export function Opening({ wordmarkRef, docked }: Props) {
       if (g.pin <= 0) {
         // Still mode: the name stays put; the wordmark fades in as it passes under the header.
         docked.set(range(sy, g.dockAt, g.dockAt + 48));
+        setWords(() => 1);
         return;
       }
 
       // p: 0 at the top of the page, 1 when the frame unpins.
       const p = clamp01(sy / g.pin);
 
-      // 0 – 0.70  the name travels to the wordmark's exact position and size
-      const d = easeMove(range(p, 0, 0.7));
+      // 0 – 0.50  the name travels to the wordmark's exact position and size
+      const d = easeMove(range(p, 0, 0.5));
       x.set(g.dx * d);
       y.set(g.dy * d);
       scale.set(1 + (g.s - 1) * d);
 
-      // 0.69 – 0.75  handoff: the scaled name gives way to the crisp header wordmark.
+      // 0.49 – 0.535  handoff: the scaled name gives way to the crisp header wordmark.
       // Sequential, not a crossfade, so the two cuts never show as a double image.
-      nameOpacity.set(1 - range(p, 0.69, 0.72));
-      docked.set(range(p, 0.715, 0.75));
+      nameOpacity.set(1 - range(p, 0.49, 0.515));
+      docked.set(range(p, 0.51, 0.535));
 
-      // 0 – 0.30  the opening line and the cue step back
-      lineOpacity.set(1 - range(p, 0, 0.3));
-      cueOpacity.set(1 - range(p, 0, 0.12));
+      // 0 – 0.25  the opening line and the cue step back
+      lineOpacity.set(1 - range(p, 0, 0.25));
+      cueOpacity.set(1 - range(p, 0, 0.1));
 
-      // 0.35 – 0.80  the intro develops where the name was
-      const i = easeSettle(range(p, 0.35, 0.8));
+      // 0.28 – 0.48  the intro rises in, muted
+      const i = easeSettle(range(p, 0.28, 0.48));
       introOpacity.set(i);
       introY.set(rise * (1 - i));
+
+      // 0.45 – 0.97  then each word brightens to bone, in reading order
+      setWords((w, n) => {
+        const start = 0.45 + (w / n) * 0.44;
+        return 0.3 + 0.7 * range(p, start, start + 0.08);
+      });
     },
-    [docked, x, y, scale, nameOpacity, lineOpacity, cueOpacity, introOpacity, introY],
+    [docked, x, y, scale, nameOpacity, lineOpacity, cueOpacity, introOpacity, introY, setWords],
   );
 
   useMotionValueEvent(scrollY, "change", update);
@@ -156,39 +173,67 @@ export function Opening({ wordmarkRef, docked }: Props) {
     };
   }, [ready, wordmarkRef, update, x, y, scale, nameOpacity, lineOpacity, cueOpacity, introOpacity, introY]);
 
+  const introWords = intro.join(" ").split(" ");
+
   return (
     <div ref={stageRef} id="top" className="stage">
       <div ref={frameRef} className="stage-frame">
+        {/* The 3D object's still image: shown before the scene loads on repeat
+            visits, and instead of it with reduced motion or without WebGL. */}
+        <div className="object-anchor" aria-hidden>
+          <picture>
+            <source srcSet="/poster.avif" type="image/avif" />
+            <img src="/poster.webp" alt="" width={1200} height={1200} decoding="async" />
+          </picture>
+        </div>
+
         <div className="hero wrap">
-          <div className="develop">
+          <div className="load-line">
             <m.p className="serif mb-[clamp(1.5rem,4svh,3rem)] max-w-[24ch] text-lead" style={{ opacity: lineOpacity }}>
               {opening.line}
             </m.p>
           </div>
-          <div className="develop-late">
-            <m.h1
-              ref={nameRef}
-              className="display w-fit origin-top-left"
-              style={{ x, y, scale, opacity: nameOpacity }}
-            >
-              {site.name}
-            </m.h1>
-          </div>
+          <m.h1
+            ref={nameRef}
+            className="display name-mask w-fit origin-top-left"
+            style={{ x, y, scale, opacity: nameOpacity }}
+          >
+            <span className="sr-only">{site.name}</span>
+            <span aria-hidden>
+              {[...site.name].map((ch, i) => (
+                <span key={i} className="letter" style={{ "--i": i } as React.CSSProperties}>
+                  {ch === " " ? "\u00a0" : ch}
+                </span>
+              ))}
+            </span>
+          </m.h1>
         </div>
 
         <div className="intro wrap">
           <div className="cols">
             <m.p
               data-reveal
-              className="serif col-span-4 text-lead md:col-span-8 md:col-start-4 xl:col-span-6 xl:col-start-5"
+              className="serif col-span-4 text-lead md:col-span-7 md:col-start-3 xl:col-span-6 xl:col-start-3"
               style={{ opacity: introOpacity, y: introY }}
             >
-              {intro.join(" ")}
+              {introWords.map((w, i) => (
+                <span key={i}>
+                  <span
+                    ref={(el) => {
+                      words.current[i] = el;
+                    }}
+                    className="intro-word"
+                  >
+                    {w}
+                  </span>
+                  {i < introWords.length - 1 ? " " : null}
+                </span>
+              ))}
             </m.p>
           </div>
         </div>
 
-        <m.p aria-hidden className="cue label" style={{ opacity: cueOpacity }}>
+        <m.p aria-hidden className="cue label load-cue" style={{ opacity: cueOpacity }}>
           scroll
         </m.p>
       </div>

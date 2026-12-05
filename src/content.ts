@@ -65,8 +65,18 @@ export const currently: { label: string; value: string }[] = [
   { label: "building", value: "argent" },
 ];
 
+export type Photo = { src: string; alt: string; width: number; height: number; caption?: string };
+
+/**
+ * The film strip. Stays hidden until there's at least one photo here.
+ * Process images with `npm run images` first (strips location data).
+ */
+export const photos = {
+  title: "photographs",
+  items: [] as Photo[],
+};
+
 export const contact = {
-  line: "write in english or 中文.",
   /** Stored in parts so the address never appears whole in the HTML. */
   email: { user: "darren", domain: "darrenzhao.me" },
   links: [

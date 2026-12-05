@@ -1,35 +1,30 @@
 import { contact } from "../content";
 import { Email } from "./Email";
+import { MaskHeading } from "./MaskHeading";
 import { Reveal } from "./Reveal";
-import { Text } from "./Text";
 
 export function Contact() {
   return (
     <>
-      <section id="contact" aria-labelledby="contact-h" className="wrap cols items-baseline pt-[var(--section-gap)]">
-        <Reveal className="col-span-4 md:col-span-3">
-          <h2 id="contact-h" className="label">
-            contact
-          </h2>
-        </Reveal>
-        <Reveal className="col-span-4 mt-8 md:col-span-9 md:col-start-4 md:mt-0" delay={0.08}>
-          <p className="serif text-h2 font-[350]">
-            <Text>{contact.line}</Text>
-          </p>
-          <ul className="mt-12 md:mt-16">
-            <Row label="email">
-              <Email />
-            </Row>
-            {contact.links.map((l) => (
-              <Row key={l.href} label={l.label}>
-                <a href={l.href} className="link" target="_blank" rel="noopener noreferrer">
-                  {l.value} <span aria-hidden className="text-muted">↗</span>
-                  <span className="sr-only"> on {l.label} (opens in a new tab)</span>
-                </a>
+      <section id="contact" aria-labelledby="contact-h" className="wrap pt-[var(--section-gap)]">
+        <MaskHeading id="contact-h">contact</MaskHeading>
+        <div className="cols mt-10 md:mt-16">
+          <Reveal className="col-span-4 md:col-span-6 md:col-start-4" delay={0.15}>
+            <ul>
+              <Row label="email">
+                <Email />
               </Row>
-            ))}
-          </ul>
-        </Reveal>
+              {contact.links.map((l) => (
+                <Row key={l.href} label={l.label}>
+                  <a href={l.href} className="link" target="_blank" rel="noopener noreferrer">
+                    {l.value} <span aria-hidden className="text-muted">↗</span>
+                    <span className="sr-only"> on {l.label} (opens in a new tab)</span>
+                  </a>
+                </Row>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
       </section>
 
       <footer className="wrap mt-[var(--section-gap)] pb-[calc(2rem+env(safe-area-inset-bottom))]">

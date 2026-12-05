@@ -6,9 +6,9 @@ export function NotFound() {
     <>
       <Header base="/" />
       <main className="hero wrap">
-        <p className="label develop">404</p>
-        <h1 className="serif develop-late mt-6 max-w-[16ch] text-h2 font-[350] md:mt-8">{notFound.line}</h1>
-        <p className="develop-late mt-10 text-small">
+        <p className="label load-line">404</p>
+        <h1 className="serif load-line mt-6 max-w-[16ch] text-h2 font-[350] md:mt-8">{notFound.line}</h1>
+        <p className="load-nav mt-10 text-small">
           <a href="/" className="link py-3">
             <span aria-hidden>← </span>
             {notFound.back}

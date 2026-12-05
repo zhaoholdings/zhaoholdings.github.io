@@ -2,7 +2,7 @@ import { useId, useState } from "react";
 import * as m from "motion/react-m";
 import { useReducedMotion } from "motion/react";
 import type { Project as P } from "../content";
-import { dur, move, settle } from "../motion";
+import { dur, move, rise, settle } from "../motion";
 
 /**
  * One row of the work index. Opens in place into a small spread: no page change.
@@ -50,44 +50,50 @@ export function Project({ project }: { project: P }) {
         <m.div
           className="mb-8 bg-charcoal px-5 py-8 md:mb-10 md:px-10 md:py-12"
           initial={false}
-          animate={{ opacity: open ? 1 : 0 }}
-          transition={{ duration: dur.ui, ease: settle, delay: open && !reduce ? 0.08 : 0 }}
+          animate={open ? "open" : "closed"}
+          variants={{
+            open: { opacity: 1, transition: { duration: dur.ui, ease: settle, staggerChildren: reduce ? 0 : 0.07, delayChildren: reduce ? 0 : 0.1 } },
+            closed: { opacity: 0, transition: { duration: dur.micro } },
+          }}
         >
           <div className="grid gap-10 md:grid-cols-[minmax(0,3fr)_minmax(0,1.4fr)] md:gap-16">
-            <div className="max-w-[58ch] space-y-4">
+            <m.div variants={item} className="max-w-[58ch] space-y-4">
               {project.body.map((para) => (
                 <p key={para}>{para}</p>
               ))}
-            </div>
+            </m.div>
             {project.facts && (
-              <dl className="grid grid-cols-[auto_1fr] content-start items-baseline gap-x-6 gap-y-3">
+              <m.dl variants={item} className="grid grid-cols-[auto_1fr] content-start items-baseline gap-x-6 gap-y-3">
                 {project.facts.map((f) => (
                   <div key={f.label} className="contents">
                     <dt className="label">{f.label}</dt>
                     <dd className="text-small">{f.value}</dd>
                   </div>
                 ))}
-              </dl>
+              </m.dl>
             )}
           </div>
 
           {project.image && (
-            <picture>
-              <source srcSet={project.image.src.replace(/\.webp$/, ".avif")} type="image/avif" />
-              <img
-                src={project.image.src}
-                alt={project.image.alt}
-                width={project.image.width}
-                height={project.image.height}
-                loading="lazy"
-                decoding="async"
-                className="mt-10 h-auto w-full"
-              />
-            </picture>
+            // The screenshot rises out of the panel, tilted back, and settles flat.
+            <m.div variants={depth} className="mt-10" style={{ transformPerspective: 1200, transformOrigin: "50% 100%" }}>
+              <picture>
+                <source srcSet={project.image.src.replace(/\.webp$/, ".avif")} type="image/avif" />
+                <img
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-auto w-full"
+                />
+              </picture>
+            </m.div>
           )}
 
           {project.links && project.links.length > 0 && (
-            <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-small">
+            <m.ul variants={item} className="mt-10 flex flex-wrap gap-x-8 gap-y-3 text-small">
               {project.links.map((l) => (
                 <li key={l.href}>
                   <a href={l.href} className="link" target="_blank" rel="noopener noreferrer">
@@ -96,13 +102,22 @@ export function Project({ project }: { project: P }) {
                   </a>
                 </li>
               ))}
-            </ul>
+            </m.ul>
           )}
         </m.div>
       </m.div>
     </article>
   );
 }
+
+const item = {
+  open: { opacity: 1, y: 0, transition: { duration: dur.reveal, ease: settle } },
+  closed: { opacity: 0, y: rise },
+};
+const depth = {
+  open: { opacity: 1, y: 0, rotateX: 0, scale: 1, transition: { duration: dur.reveal * 1.4, ease: settle } },
+  closed: { opacity: 0, y: 48, rotateX: 14, scale: 0.96 },
+};
 
 /** A plus whose vertical stroke folds away to a minus. Transform only. */
 function Indicator({ open }: { open: boolean }) {

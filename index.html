@@ -3,6 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // .js: scripts will run. .seen: a repeat visit this session (skip the load sequence).
+      (function (d) {
+        d.classList.add("js");
+        try {
+          if (sessionStorage.getItem("dz-seen")) d.classList.add("seen");
+          sessionStorage.setItem("dz-seen", "1");
+        } catch (e) {}
+      })(document.documentElement);
+    </script>
     <title>%TITLE%</title>
     <meta name="description" content="%DESCRIPTION%" />
     %ROBOTS%

@@ -187,29 +187,60 @@
     }
   }
 
-  /* The first paint develops out of the dark. Pure CSS: it runs before any JS. */
-  .develop {
-    animation: develop 900ms var(--ease-settle) both;
+}
+
+/* ───────────────────────── load sequence ───────────────────────── */
+
+/* First visit in a session only: the inline script in index.html adds .seen on
+   repeat visits, and these animations then don't run. Pure CSS, so it plays
+   before any JavaScript has loaded. */
+
+.name-mask {
+  overflow: clip; /* the letters rise from behind the line */
+}
+.letter {
+  display: inline-block;
+}
+
+.js:not(.seen) .letter {
+  animation: letter-rise 1100ms var(--ease-settle) both;
+  animation-delay: calc(150ms + var(--i) * 45ms);
+}
+.js:not(.seen) .load-line {
+  animation: fade-rise 900ms var(--ease-settle) 850ms both;
+}
+.js:not(.seen) .load-nav {
+  animation: fade 900ms var(--ease-settle) 1000ms both;
+}
+.js:not(.seen) .load-cue {
+  animation: fade 900ms var(--ease-settle) 1400ms both;
+}
+
+@keyframes letter-rise {
+  from {
+    transform: translateY(105%);
   }
-  .develop-late {
-    animation: develop 900ms var(--ease-settle) 120ms both;
+}
+@keyframes fade-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
   }
-  @keyframes develop {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .develop,
-    .develop-late {
-      animation-name: develop-still;
-    }
-    @keyframes develop-still {
-      from {
-        opacity: 0;
-      }
-    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js:not(.seen) .letter {
+    animation: none;
+  }
+  .js:not(.seen) .load-line,
+  .js:not(.seen) .load-nav,
+  .js:not(.seen) .load-cue {
+    animation-name: fade;
   }
 }
 
@@ -220,7 +251,7 @@
    plain block, nothing pins. */
 .stage {
   position: relative;
-  height: 150svh;
+  height: 180svh;
 }
 .stage-frame {
   position: sticky;
@@ -230,7 +261,7 @@
 }
 @media (min-width: 768px) {
   .stage {
-    height: 180svh;
+    height: 200svh;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -299,5 +330,140 @@
   }
   .cue {
     display: none;
+  }
+}
+
+/* ───────────────────────── the 3D layer ───────────────────────── */
+
+/* Fixed behind everything; the page's content scrolls over it. Sized to the
+   large viewport so it doesn't resize when Safari's toolbar slides away. */
+.backdrop {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1200ms var(--ease-settle);
+}
+.live .backdrop {
+  opacity: 1;
+}
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* Where the object sits in the opening, as a square box around it.
+   Must agree with the first keyframes in src/three/timeline.ts. The poster is
+   rendered from the desktop keyframe, so its object fills 58% of the image
+   height: the box is (object height ÷ 0.58) tall. */
+.object-anchor {
+  --obj: 100svh;
+  --ox: 81%;
+  --oy: 49svh;
+  position: absolute;
+  left: calc(var(--ox) - var(--obj) / 2);
+  top: calc(var(--oy) - var(--obj) / 2);
+  width: var(--obj);
+  height: var(--obj);
+  pointer-events: none;
+  transition: opacity 900ms var(--ease-settle);
+}
+.object-anchor img {
+  width: 100%;
+  height: 100%;
+}
+@media (max-aspect-ratio: 4/5) {
+  .object-anchor {
+    --obj: calc(100svh * 0.36 / 0.58);
+    --ox: 50%;
+    --oy: 31svh;
+  }
+}
+
+/* First visit: darkness until the live scene turns the object in.
+   Repeat visit: the still image holds the place until the scene is live.
+   Still mode (reduced motion, no WebGL, slow device): the image stays. */
+.js .object-anchor {
+  opacity: 0;
+}
+.js.seen .object-anchor,
+.still .object-anchor {
+  opacity: 1;
+}
+.live .object-anchor {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .object-anchor {
+    opacity: 1 !important;
+  }
+}
+
+/* The safelight: a faint warm glow that follows the cursor (desktop only). */
+.safelight {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 70vmax;
+  height: 70vmax;
+  margin: -35vmax 0 0 -35vmax;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 150 90 / 0.075), rgb(255 150 90 / 0.025) 45%, transparent);
+  mix-blend-mode: screen;
+}
+
+/* Large editorial section headings that slide up from behind a mask. */
+.heading {
+  font-family: var(--font-serif);
+  font-size: clamp(3.25rem, 1.6rem + 7vw, 9rem);
+  font-weight: 300;
+  font-variation-settings: "opsz" 72;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+.mask {
+  display: inline-block;
+  overflow: clip;
+  padding-bottom: 0.08em; /* room for descenders inside the mask */
+  margin-bottom: -0.08em;
+  vertical-align: top;
+}
+
+/* ───────────────────────── film strip ───────────────────────── */
+
+.film-track {
+  position: relative;
+}
+.film-frame {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  align-items: center;
+  overflow: clip;
+}
+.film-row {
+  display: flex;
+  gap: clamp(1rem, 2.5vw, 2.5rem);
+  will-change: transform;
+}
+.film-item {
+  flex: none;
+}
+.film-item img {
+  height: min(62svh, 46rem);
+  width: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .film-frame {
+    position: static;
+    height: auto;
+    padding-block: 3rem;
+    overflow-x: auto;
   }
 }

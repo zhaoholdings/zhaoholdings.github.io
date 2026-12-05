@@ -27,7 +27,7 @@ export function Header({ wordmarkRef, docked, base = "" }: Props) {
         >
           {site.name}
         </m.a>
-        <nav aria-label="Sections">
+        <nav aria-label="Sections" className="load-nav">
           <ul className="flex gap-5 text-small md:gap-8">
             {nav.map((item) => (
               <li key={item.href}>
